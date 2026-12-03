@@ -1,0 +1,1073 @@
+{
+  "Tips": {
+    "strategy": {
+      "title": "Read the constraint",
+      "intro": "Two answers often both work; the constraint phrase at the end of the question decides which is right:",
+      "tips": [
+        {
+          "when": "LEAST operational overhead",
+          "pick": "Managed or serverless services, nothing self-installed on EC2"
+        },
+        {
+          "when": "MOST cost-effective",
+          "pick": "The cheapest option that still meets every other requirement"
+        },
+        {
+          "when": "Minimal changes to the application",
+          "pick": "A compatible service: RDS with the same engine, EFS, FSx, MGN"
+        },
+        {
+          "when": "Highly available",
+          "pick": "Spread across at least 2 AZs"
+        },
+        {
+          "when": "Survive a Region outage",
+          "pick": "Multi-Region: Aurora Global, DynamoDB global tables, S3 CRR"
+        },
+        {
+          "when": "Decouple, traffic spikes",
+          "pick": "SQS between the tiers"
+        },
+        {
+          "when": "An answer needing custom code or extra services",
+          "pick": "Usually a trap; the built-in feature wins"
+        }
+      ]
+    },
+    "identity": {
+      "title": "Choose how to grant access",
+      "intro": "Look at who needs access (a service, staff, app users or another account) and where to cap it:",
+      "tips": [
+        {
+          "when": "EC2/Lambda calls other AWS services",
+          "pick": "IAM role, never access keys"
+        },
+        {
+          "when": "Cap every account, root included",
+          "pick": "SCP in AWS Organizations"
+        },
+        {
+          "when": "Developers create roles without escalating",
+          "pick": "Permissions boundary"
+        },
+        {
+          "when": "Access from another account",
+          "pick": "Cross-account role or resource-based policy"
+        },
+        {
+          "when": "App users sign up, sign in, social login",
+          "pick": "Cognito User Pool"
+        },
+        {
+          "when": "App users need temporary credentials for S3",
+          "pick": "Cognito Identity Pool"
+        },
+        {
+          "when": "Staff SSO into many accounts",
+          "pick": "IAM Identity Center"
+        }
+      ]
+    },
+    "encryption": {
+      "title": "Choose where keys and secrets live",
+      "intro": "Look at who must hold the keys, whether rotation is automatic and whether data may be changed:",
+      "tips": [
+        {
+          "when": "Default encryption, nothing to manage",
+          "pick": "SSE-S3 or a KMS AWS managed key"
+        },
+        {
+          "when": "Own the key policy, audit key use",
+          "pick": "KMS customer managed key"
+        },
+        {
+          "when": "Dedicated HSM, only the customer holds keys",
+          "pick": "CloudHSM"
+        },
+        {
+          "when": "Database passwords rotate automatically",
+          "pick": "Secrets Manager"
+        },
+        {
+          "when": "Cheap config and parameters, no rotation",
+          "pick": "SSM Parameter Store"
+        },
+        {
+          "when": "Free HTTPS certificate that auto-renews",
+          "pick": "ACM (us-east-1 for CloudFront)"
+        },
+        {
+          "when": "Nobody may delete or change data (WORM)",
+          "pick": "S3 Object Lock in compliance mode"
+        }
+      ]
+    },
+    "threats": {
+      "title": "Choose protection and detection",
+      "intro": "Look at whether the question wants to block attacks, find flaws, find sensitive data or trace who did what:",
+      "tips": [
+        {
+          "when": "SQL injection, XSS, rate limits, geo blocking",
+          "pick": "AWS WAF on CloudFront, ALB, API Gateway"
+        },
+        {
+          "when": "DDoS with a response team and cost protection",
+          "pick": "Shield Advanced"
+        },
+        {
+          "when": "Suspicious behaviour in logs, malicious IPs",
+          "pick": "GuardDuty"
+        },
+        {
+          "when": "Vulnerability scans for EC2, ECR, Lambda",
+          "pick": "Inspector"
+        },
+        {
+          "when": "Find PII in S3",
+          "pick": "Macie"
+        },
+        {
+          "when": "Who called which API, and when",
+          "pick": "CloudTrail"
+        },
+        {
+          "when": "Configuration history, compliance rules",
+          "pick": "AWS Config"
+        },
+        {
+          "when": "Aggregate security findings across accounts",
+          "pick": "Security Hub"
+        }
+      ]
+    },
+    "network": {
+      "title": "Choose the network path",
+      "intro": "Look at where traffic goes (internet, AWS services, other VPCs or on-premises) and whether it must stay private:",
+      "tips": [
+        {
+          "when": "Private subnet, outbound-only internet",
+          "pick": "NAT Gateway, one per AZ"
+        },
+        {
+          "when": "Reach S3/DynamoDB privately, no NAT charges",
+          "pick": "Gateway VPC endpoint (free)"
+        },
+        {
+          "when": "Reach other AWS services or SaaS privately",
+          "pick": "Interface endpoint (PrivateLink)"
+        },
+        {
+          "when": "Block one specific IP",
+          "pick": "Network ACL Deny rule"
+        },
+        {
+          "when": "A few VPCs, no transitive routing",
+          "pick": "VPC peering"
+        },
+        {
+          "when": "Many VPCs + on-premises, central routing",
+          "pick": "Transit Gateway"
+        },
+        {
+          "when": "Quick encrypted link to on-premises over the internet",
+          "pick": "Site-to-Site VPN"
+        },
+        {
+          "when": "Private, consistent bandwidth to on-premises",
+          "pick": "Direct Connect"
+        }
+      ]
+    },
+    "messaging": {
+      "title": "Choose how components talk",
+      "intro": "Look at whether order matters, many consumers need it, data must be replayed or steps need orchestration:",
+      "tips": [
+        {
+          "when": "Simple queue, duplicates are fine",
+          "pick": "SQS Standard"
+        },
+        {
+          "when": "Keep order, process exactly once",
+          "pick": "SQS FIFO"
+        },
+        {
+          "when": "One event to many consumers",
+          "pick": "SNS fan-out to several SQS queues"
+        },
+        {
+          "when": "Route events by rule, from SaaS, on a schedule",
+          "pick": "EventBridge"
+        },
+        {
+          "when": "Real-time stream, many consumers, replay",
+          "pick": "Kinesis Data Streams"
+        },
+        {
+          "when": "Load a stream into S3, Redshift with no code",
+          "pick": "Data Firehose"
+        },
+        {
+          "when": "Multi-step workflow, retries, approvals",
+          "pick": "Step Functions"
+        },
+        {
+          "when": "Legacy app uses JMS, AMQP, MQTT",
+          "pick": "Amazon MQ"
+        }
+      ]
+    },
+    "routing": {
+      "title": "Choose how traffic reaches the app",
+      "intro": "Look at whether traffic is HTTP or TCP/UDP, whether static IPs matter and whether users span Regions:",
+      "tips": [
+        {
+          "when": "HTTP, routing by path or host",
+          "pick": "ALB"
+        },
+        {
+          "when": "TCP/UDP, static IP, millions of requests per second",
+          "pick": "NLB"
+        },
+        {
+          "when": "Third-party firewall appliances",
+          "pick": "GWLB"
+        },
+        {
+          "when": "Cache content at the edge for global users",
+          "pick": "CloudFront"
+        },
+        {
+          "when": "Global static IPs, TCP/UDP, fast Region failover",
+          "pick": "Global Accelerator"
+        },
+        {
+          "when": "Switch Regions when the primary fails",
+          "pick": "Route 53 failover routing"
+        },
+        {
+          "when": "Send users to their fastest Region",
+          "pick": "Route 53 latency routing"
+        },
+        {
+          "when": "By country; canary percentage split",
+          "pick": "Route 53 geolocation; weighted"
+        }
+      ]
+    },
+    "disaster-recovery": {
+      "title": "Choose availability and DR",
+      "intro": "Look at the RTO/RPO and the blast radius (one AZ or a whole Region); lower RTO costs more:",
+      "tips": [
+        {
+          "when": "Database fails over within a Region",
+          "pick": "RDS Multi-AZ"
+        },
+        {
+          "when": "Offload reads",
+          "pick": "Read replica or ElastiCache"
+        },
+        {
+          "when": "Multi-Region relational, RPO seconds, RTO < 1 minute",
+          "pick": "Aurora Global Database"
+        },
+        {
+          "when": "Cheapest DR, RTO of hours",
+          "pick": "Backup & restore"
+        },
+        {
+          "when": "Only the database runs in the DR Region",
+          "pick": "Pilot light"
+        },
+        {
+          "when": "Whole stack running at small scale",
+          "pick": "Warm standby"
+        },
+        {
+          "when": "Near-zero RTO",
+          "pick": "Multi-site active/active"
+        },
+        {
+          "when": "Central backups across services and accounts",
+          "pick": "AWS Backup"
+        }
+      ]
+    },
+    "compute": {
+      "title": "Choose compute",
+      "intro": "Look at run time, how much server management you want and the ecosystem already in use:",
+      "tips": [
+        {
+          "when": "Short and event-driven (under 15 minutes), least ops",
+          "pick": "AWS Lambda"
+        },
+        {
+          "when": "Heavy, long jobs with queues and dependencies",
+          "pick": "AWS Batch"
+        },
+        {
+          "when": "Containers, no servers or cluster to manage",
+          "pick": "AWS Fargate on ECS/EKS"
+        },
+        {
+          "when": "Already on Kubernetes, Helm",
+          "pick": "Amazon EKS"
+        },
+        {
+          "when": "Web app/API from code or image, least setup",
+          "pick": "App Runner"
+        },
+        {
+          "when": "Upload code, AWS sets up EC2, ALB, ASG",
+          "pick": "Elastic Beanstalk"
+        },
+        {
+          "when": "GPU, custom OS, deep control",
+          "pick": "Amazon EC2"
+        },
+        {
+          "when": "HPC, lowest latency between instances",
+          "pick": "EC2 cluster placement group"
+        }
+      ]
+    },
+    "instance-types": {
+      "title": "Choose an instance family",
+      "intro": "Look at whether the load is CPU, memory, GPU or local-disk heavy; the first letter of the type is the family:",
+      "tips": [
+        {
+          "when": "Balanced load: web servers, app servers, dev environments",
+          "pick": "M (general purpose)"
+        },
+        {
+          "when": "Low baseline with occasional bursts, cheap",
+          "pick": "T (burstable, uses CPU credits)"
+        },
+        {
+          "when": "CPU-heavy: batch, HPC, video encoding, game servers",
+          "pick": "C (compute optimized)"
+        },
+        {
+          "when": "Memory-heavy: in-memory databases, caches, real-time analytics",
+          "pick": "R (memory optimized)"
+        },
+        {
+          "when": "Huge memory: SAP HANA",
+          "pick": "X or High Memory (u-)"
+        },
+        {
+          "when": "ML training, GPU compute",
+          "pick": "P (GPU) or Trn (Trainium)"
+        },
+        {
+          "when": "Graphics, GPU inference; cheapest inference",
+          "pick": "G; Inf (Inferentia)"
+        },
+        {
+          "when": "Very high random IOPS on local NVMe: NoSQL, OLTP",
+          "pick": "I (storage optimized)"
+        },
+        {
+          "when": "High sequential throughput on local HDD: HDFS, MapReduce",
+          "pick": "D or H (storage optimized)"
+        },
+        {
+          "when": "Best price-performance, ARM is fine",
+          "pick": "Graviton (g suffix: M7g, C7g, R7g)"
+        }
+      ]
+    },
+    "storage": {
+      "title": "Choose storage",
+      "intro": "Look at whether you need block, file or object, how many machines share it and which OS:",
+      "tips": [
+        {
+          "when": "Durable disk for one EC2 instance",
+          "pick": "EBS (io2 for the highest IOPS)"
+        },
+        {
+          "when": "Fastest scratch disk, lost on stop is fine",
+          "pick": "Instance store"
+        },
+        {
+          "when": "Shared by many Linux EC2s across AZs",
+          "pick": "EFS"
+        },
+        {
+          "when": "Windows SMB share, Active Directory",
+          "pick": "FSx for Windows File Server"
+        },
+        {
+          "when": "High-throughput HPC linked to S3",
+          "pick": "FSx for Lustre"
+        },
+        {
+          "when": "Unlimited objects, 11 nines durability",
+          "pick": "S3"
+        },
+        {
+          "when": "On-premises uses S3 over NFS/SMB with a cache",
+          "pick": "Storage Gateway (S3 File Gateway)"
+        }
+      ]
+    },
+    "ebs-types": {
+      "title": "Choose an EBS volume type",
+      "intro": "Look at whether you need IOPS (random access) or throughput (sequential reads), how much, and whether it boots:",
+      "tips": [
+        {
+          "when": "Default for most workloads, boot volumes",
+          "pick": "gp3 (SSD)"
+        },
+        {
+          "when": "Raise IOPS without adding size, cheaper than gp2",
+          "pick": "gp3 (IOPS and throughput set separately)"
+        },
+        {
+          "when": "Critical database, over 16,000 IOPS, consistent latency",
+          "pick": "io2 Block Express (up to 256,000 IOPS)"
+        },
+        {
+          "when": "One volume attached to several instances in one AZ",
+          "pick": "io1/io2 Multi-Attach"
+        },
+        {
+          "when": "Large sequential reads, cheap: big data, logs, warehouses",
+          "pick": "st1 (Throughput Optimized HDD)"
+        },
+        {
+          "when": "Cold, rarely accessed data, cheapest",
+          "pick": "sc1 (Cold HDD)"
+        },
+        {
+          "when": "Boot volume",
+          "pick": "SSD only (gp2/gp3/io1/io2), never st1/sc1"
+        },
+        {
+          "when": "Volumes from a snapshot need full performance at once",
+          "pick": "Fast Snapshot Restore"
+        },
+        {
+          "when": "Keep snapshots long term, rarely restored",
+          "pick": "EBS Snapshots Archive"
+        }
+      ]
+    },
+    "database": {
+      "title": "Choose a database",
+      "intro": "Look at the data shape, the query pattern and the latency needed:",
+      "tips": [
+        {
+          "when": "Relational, minimal code changes",
+          "pick": "RDS with the same engine"
+        },
+        {
+          "when": "High-performance relational, auto-growing storage",
+          "pick": "Aurora"
+        },
+        {
+          "when": "Relational with unpredictable load",
+          "pick": "Aurora Serverless v2"
+        },
+        {
+          "when": "Key-value, milliseconds at any scale",
+          "pick": "DynamoDB"
+        },
+        {
+          "when": "Microsecond reads for DynamoDB",
+          "pick": "DAX"
+        },
+        {
+          "when": "Cache sessions and query results",
+          "pick": "ElastiCache"
+        },
+        {
+          "when": "Graph; MongoDB; time series",
+          "pick": "Neptune; DocumentDB; Timestream"
+        }
+      ]
+    },
+    "analytics": {
+      "title": "Choose analytics",
+      "intro": "Look at whether queries are ad hoc or frequent, where the data sits and whether it needs transforming:",
+      "tips": [
+        {
+          "when": "Ad hoc SQL on data in S3",
+          "pick": "Athena"
+        },
+        {
+          "when": "Data warehouse, BI, frequent complex queries",
+          "pick": "Redshift"
+        },
+        {
+          "when": "Serverless ETL, data catalog",
+          "pick": "AWS Glue"
+        },
+        {
+          "when": "Large-scale Spark, Hadoop",
+          "pick": "EMR"
+        },
+        {
+          "when": "Dashboards and reports",
+          "pick": "QuickSight"
+        },
+        {
+          "when": "Full-text search, log analytics",
+          "pick": "OpenSearch Service"
+        }
+      ]
+    },
+    "migration": {
+      "title": "Choose how to migrate",
+      "intro": "Look at data volume, bandwidth and the downtime allowed:",
+      "tips": [
+        {
+          "when": "Database with minimal downtime",
+          "pick": "DMS (plus SCT when changing engines)"
+        },
+        {
+          "when": "Rehost servers onto EC2",
+          "pick": "Application Migration Service (MGN)"
+        },
+        {
+          "when": "Online file sync to S3, EFS, FSx on a schedule",
+          "pick": "DataSync"
+        },
+        {
+          "when": "Tens of TB to PB over weak bandwidth",
+          "pick": "Snowball Edge"
+        },
+        {
+          "when": "Partners send files via SFTP/FTPS into S3",
+          "pick": "Transfer Family"
+        }
+      ]
+    },
+    "pricing": {
+      "title": "Choose a compute pricing model",
+      "intro": "Look at whether load is steady or spiky, can be interrupted and how long you can commit:",
+      "tips": [
+        {
+          "when": "Short-term, unpredictable, no interruptions",
+          "pick": "On-Demand"
+        },
+        {
+          "when": "Steady 24/7 for 1–3 years",
+          "pick": "Savings Plans or Reserved Instances"
+        },
+        {
+          "when": "Commit but stay flexible across EC2, Fargate, Lambda",
+          "pick": "Compute Savings Plans"
+        },
+        {
+          "when": "Batch that tolerates interruption",
+          "pick": "Spot Instances"
+        },
+        {
+          "when": "Per-socket or per-core licences",
+          "pick": "Dedicated Hosts"
+        },
+        {
+          "when": "Reserve capacity in one AZ, no long commitment",
+          "pick": "On-Demand Capacity Reservation"
+        }
+      ]
+    },
+    "s3-classes": {
+      "title": "Choose an S3 storage class",
+      "intro": "Look at how often data is read, how long retrieval may take and whether it needs several AZs:",
+      "tips": [
+        {
+          "when": "Read often",
+          "pick": "S3 Standard"
+        },
+        {
+          "when": "Unknown access pattern",
+          "pick": "S3 Intelligent-Tiering"
+        },
+        {
+          "when": "Rarely read, needed instantly",
+          "pick": "S3 Standard-IA"
+        },
+        {
+          "when": "Rarely read, re-creatable, one AZ is fine",
+          "pick": "S3 One Zone-IA"
+        },
+        {
+          "when": "Archive read a few times a year in milliseconds",
+          "pick": "Glacier Instant Retrieval"
+        },
+        {
+          "when": "Archive, minutes to hours to retrieve",
+          "pick": "Glacier Flexible Retrieval"
+        },
+        {
+          "when": "Cheapest long-term archive, up to 12 hours",
+          "pick": "Glacier Deep Archive"
+        },
+        {
+          "when": "Move between classes, delete after N days",
+          "pick": "S3 Lifecycle rule"
+        }
+      ]
+    },
+    "cost-tools": {
+      "title": "Choose cost tools and savings",
+      "intro": "Look at whether the question wants alerts, analysis, rightsizing advice or lower transfer charges:",
+      "tips": [
+        {
+          "when": "Alert when spend passes a threshold",
+          "pick": "AWS Budgets"
+        },
+        {
+          "when": "Analyse and forecast spend",
+          "pick": "Cost Explorer"
+        },
+        {
+          "when": "Rightsizing advice for EC2, Lambda, EBS",
+          "pick": "Compute Optimizer"
+        },
+        {
+          "when": "Split costs by team or project",
+          "pick": "Cost allocation tags"
+        },
+        {
+          "when": "Cut NAT charges for traffic to S3",
+          "pick": "Gateway VPC endpoint"
+        },
+        {
+          "when": "Cut data transfer out charges",
+          "pick": "CloudFront"
+        },
+        {
+          "when": "Dev/test idle outside working hours",
+          "pick": "Stop on a schedule (Instance Scheduler)"
+        }
+      ]
+    }
+  },
+  "Traps": {
+    "strategy": {
+      "title": "Question-reading traps",
+      "traps": [
+        {
+          "trap": "An answer with more services looks more professional",
+          "fact": "The exam usually rewards the simplest option that meets the requirements"
+        },
+        {
+          "trap": "Picking a technically valid answer and ignoring LEAST/MOST",
+          "fact": "Two answers both work; the constraint phrase decides"
+        },
+        {
+          "trap": "Highly available means multi-Region",
+          "fact": "HA means Multi-AZ; go multi-Region only when the question mentions a Region outage or global users"
+        },
+        {
+          "trap": "Minimal changes, yet picking a serverless rewrite",
+          "fact": "Keep the engine and protocol: RDS with the same engine, EFS, FSx, MGN"
+        },
+        {
+          "trap": "Writing a Lambda or cron job for something AWS already does",
+          "fact": "Use the built-in feature: Lifecycle rules, AWS Backup, EventBridge Scheduler"
+        }
+      ]
+    },
+    "secure": {
+      "title": "Security traps",
+      "traps": [
+        {
+          "trap": "A security group can block one IP",
+          "fact": "Security groups only allow; block an IP with a NACL Deny or WAF"
+        },
+        {
+          "trap": "NACLs are stateful like security groups",
+          "fact": "NACLs are stateless; open the ephemeral ports for return traffic too"
+        },
+        {
+          "trap": "An SCP grants permissions to an account",
+          "fact": "SCPs only set a ceiling; an IAM policy must still allow"
+        },
+        {
+          "trap": "An SCP restricts the management account",
+          "fact": "SCPs don't apply to the management account"
+        },
+        {
+          "trap": "A Cognito User Pool hands out AWS credentials",
+          "fact": "Only Identity Pools issue credentials; User Pools handle sign-in"
+        },
+        {
+          "trap": "Parameter Store rotates RDS passwords on its own",
+          "fact": "Built-in rotation is Secrets Manager"
+        },
+        {
+          "trap": "An ACM certificate for CloudFront lives in the app's Region",
+          "fact": "It must be in us-east-1"
+        },
+        {
+          "trap": "Attaching WAF to an NLB",
+          "fact": "WAF attaches to CloudFront, ALB, API Gateway, AppSync, Cognito; not NLB"
+        },
+        {
+          "trap": "Turning on encryption for a running RDS instance",
+          "fact": "Snapshot → encrypted copy → restore to a new instance"
+        }
+      ]
+    },
+    "resilient": {
+      "title": "Resilience and decoupling traps",
+      "traps": [
+        {
+          "trap": "The RDS Multi-AZ standby serves reads",
+          "fact": "A Multi-AZ instance standby can't be read; add read replicas for reads"
+        },
+        {
+          "trap": "A read replica replaces Multi-AZ for HA",
+          "fact": "Replicas are asynchronous and need a promote; they scale reads"
+        },
+        {
+          "trap": "SQS Standard keeps order",
+          "fact": "Only best-effort, with possible duplicates; use FIFO for order"
+        },
+        {
+          "trap": "Visibility timeout shorter than processing time",
+          "fact": "Messages reappear and get processed twice; set it longer than processing time"
+        },
+        {
+          "trap": "Peering A–B and B–C lets A reach C",
+          "fact": "Peering isn't transitive; use Transit Gateway"
+        },
+        {
+          "trap": "One NAT Gateway is enough for several AZs",
+          "fact": "A NAT Gateway lives in one AZ; HA needs one per AZ"
+        },
+        {
+          "trap": "Route 53 simple routing drops unhealthy endpoints",
+          "fact": "Simple has no health checks; use failover, weighted or latency with health checks"
+        },
+        {
+          "trap": "Lambda can run jobs for hours",
+          "fact": "15 minutes max; use Fargate or Batch for long jobs"
+        }
+      ]
+    },
+    "performance": {
+      "title": "Performance and storage traps",
+      "traps": [
+        {
+          "trap": "EBS can attach to an instance in another AZ",
+          "fact": "EBS attaches within one AZ; move it via a snapshot"
+        },
+        {
+          "trap": "Instance store keeps data on stop",
+          "fact": "Lost on stop or terminate; it only survives a reboot"
+        },
+        {
+          "trap": "st1/sc1 can be boot volumes",
+          "fact": "Boot volumes must be SSD (gp2/gp3/io1/io2)"
+        },
+        {
+          "trap": "EFS works for Windows",
+          "fact": "EFS is NFS for Linux; Windows uses FSx for Windows"
+        },
+        {
+          "trap": "DAX speeds up RDS",
+          "fact": "DAX is for DynamoDB only; RDS uses ElastiCache"
+        },
+        {
+          "trap": "A cache fixes heavy write load",
+          "fact": "Caches offload reads; heavy writes need a bigger DB or an SQS buffer"
+        },
+        {
+          "trap": "CloudFront for UDP and static IPs",
+          "fact": "That's Global Accelerator"
+        },
+        {
+          "trap": "Data Firehose is real-time and replayable",
+          "fact": "Firehose is near real-time with no replay; use Data Streams to replay"
+        },
+        {
+          "trap": "A cluster placement group is fault tolerant",
+          "fact": "Cluster packs instances together; use spread for fault tolerance"
+        }
+      ]
+    },
+    "cost": {
+      "title": "Cost traps",
+      "traps": [
+        {
+          "trap": "Reserved Instances for a few weeks of load",
+          "fact": "RIs and Savings Plans commit for 1–3 years; short-term is On-Demand or Spot"
+        },
+        {
+          "trap": "Spot for databases or work that can't be interrupted",
+          "fact": "Spot can be reclaimed with a 2-minute warning"
+        },
+        {
+          "trap": "Glacier Deep Archive for data needed quickly",
+          "fact": "Deep Archive takes up to 12 hours; use Glacier Instant Retrieval for instant access"
+        },
+        {
+          "trap": "One Zone-IA for data that can't be re-created",
+          "fact": "Losing the AZ loses the data"
+        },
+        {
+          "trap": "Standard-IA for small, frequently read objects",
+          "fact": "IA charges retrieval fees, with a 128 KB and 30-day minimum"
+        },
+        {
+          "trap": "Dedicated Instances for per-socket licences",
+          "fact": "Seeing sockets and cores needs Dedicated Hosts"
+        },
+        {
+          "trap": "Cost Explorer sends over-budget alerts",
+          "fact": "Alerts are AWS Budgets; Cost Explorer is for analysis"
+        },
+        {
+          "trap": "Traffic to S3 through a NAT Gateway is free",
+          "fact": "NAT charges per GB processed; use a free gateway endpoint"
+        },
+        {
+          "trap": "Moving data into AWS costs money",
+          "fact": "Data in is free; you pay for data out to the internet and across AZs or Regions"
+        }
+      ]
+    }
+  },
+  "Mnemonics": {
+    "ai-language": {
+      "title": "Voice and language (listen, speak, translate, chat)",
+      "items": [
+        {
+          "hint": "transcribe = write down speech",
+          "does": "Listens to audio and calls → turns them into text"
+        },
+        {
+          "hint": "Polly the talking parrot; pair Transcribe listens / Polly speaks",
+          "does": "Text → natural-sounding speech"
+        },
+        {
+          "hint": "translate = carry words across languages",
+          "does": "Translates text between languages"
+        },
+        {
+          "hint": "lexicon; the same tech as Alexa",
+          "does": "Text or voice chatbots: Q&A, bookings, intents"
+        },
+        {
+          "hint": "comprehend = understand",
+          "does": "Understands text (NLP): sentiment, entities, topics, PII"
+        }
+      ]
+    },
+    "ai-vision": {
+      "title": "Images and documents (see pictures vs extract documents)",
+      "items": [
+        {
+          "hint": "recognition",
+          "does": "Sees images and video: faces, objects, unsafe content, text on signs"
+        },
+        {
+          "hint": "text + extract",
+          "does": "Reads scans, PDFs, invoices → structured text, forms, tables"
+        },
+        {
+          "hint": "augmented by humans",
+          "does": "Sends low-confidence ML results to human reviewers"
+        }
+      ]
+    },
+    "ai-platform": {
+      "title": "Search, recommendations, forecasts and ML platforms",
+      "items": [
+        {
+          "hint": "think enterprise search",
+          "does": "Intelligent search over internal documents in natural language"
+        },
+        {
+          "hint": "personalize = tailor to each person",
+          "does": "Per-user product and content recommendations"
+        },
+        {
+          "hint": "forecast = predict ahead",
+          "does": "Time-series forecasts: sales, inventory, demand"
+        },
+        {
+          "hint": "a detector that sniffs out fraud",
+          "does": "Flags fraudulent payments and sign-ups"
+        },
+        {
+          "hint": "sage + maker of models",
+          "does": "Build, train and deploy your own ML models"
+        },
+        {
+          "hint": "bedrock = foundation → foundation models",
+          "does": "Foundation models (GenAI) through an API, no infrastructure"
+        }
+      ]
+    },
+    "security": {
+      "title": "Security (guard, inspect, investigate)",
+      "items": [
+        {
+          "hint": "guard on duty",
+          "does": "Reads CloudTrail, VPC Flow Logs and DNS logs to detect threats"
+        },
+        {
+          "hint": "an inspector checks for flaws",
+          "does": "Scans EC2, ECR images and Lambda for CVEs"
+        },
+        {
+          "hint": "remember the trio Macie – S3 – PII",
+          "does": "Uses ML to find sensitive data (PII) in S3"
+        },
+        {
+          "hint": "detective arrives after the incident",
+          "does": "Investigates the root cause of GuardDuty findings"
+        },
+        {
+          "hint": "a shield blocks the flood",
+          "does": "DDoS protection at layers 3/4 (Advanced adds layer 7 and the DRT)"
+        },
+        {
+          "hint": "Web Application Firewall",
+          "does": "Filters layer 7 HTTP requests: SQL injection, XSS, rate limits"
+        },
+        {
+          "hint": "artifact = a document you collect",
+          "does": "Downloads AWS compliance reports: SOC, PCI, ISO"
+        },
+        {
+          "hint": "manager = central control",
+          "does": "Applies WAF, Shield and security groups across Organizations accounts"
+        }
+      ]
+    },
+    "management": {
+      "title": "Management and monitoring",
+      "items": [
+        {
+          "hint": "trail = footprints",
+          "does": "Records who called which API, and when"
+        },
+        {
+          "hint": "watch = keep an eye on",
+          "does": "Metrics, logs, alarms, dashboards"
+        },
+        {
+          "hint": "config = how things are set up",
+          "does": "Resource configuration history and compliance rules"
+        },
+        {
+          "hint": "trusted advisor",
+          "does": "Checks and advice on cost, security, performance, service limits"
+        },
+        {
+          "hint": "manages whole systems",
+          "does": "Patching, run command, Session Manager, Parameter Store for EC2 fleets"
+        },
+        {
+          "hint": "formation = forming infrastructure",
+          "does": "Infrastructure as Code from YAML/JSON templates"
+        },
+        {
+          "hint": "control tower",
+          "does": "Sets up a multi-account landing zone with guardrails"
+        }
+      ]
+    },
+    "analytics": {
+      "title": "Data analytics",
+      "items": [
+        {
+          "hint": "goddess of wisdom who answers anything",
+          "does": "Serverless SQL straight on S3"
+        },
+        {
+          "hint": "astronomy's red shift: massive data",
+          "does": "Columnar data warehouse for BI and complex queries"
+        },
+        {
+          "hint": "glue sticks data sources together",
+          "does": "Serverless ETL and the Data Catalog"
+        },
+        {
+          "hint": "kinetic = in motion",
+          "does": "Real-time streaming data"
+        },
+        {
+          "hint": "a quick look at the data",
+          "does": "BI dashboards and reports"
+        },
+        {
+          "hint": "Elastic MapReduce",
+          "does": "Large Hadoop and Spark clusters"
+        },
+        {
+          "hint": "forming a lake",
+          "does": "Builds an S3 data lake with fine-grained permissions"
+        }
+      ]
+    },
+    "databases": {
+      "title": "Databases",
+      "items": [
+        {
+          "hint": "aurora = dawn, AWS's own relational",
+          "does": "MySQL/PostgreSQL-compatible relational, faster, 6-copy storage"
+        },
+        {
+          "hint": "dynamo = a generator that never stops",
+          "does": "Serverless key-value/document, milliseconds at any scale"
+        },
+        {
+          "hint": "Neptune, a planet of linked orbits",
+          "does": "Graph database: social networks, recommendations, fraud"
+        },
+        {
+          "hint": "time stream",
+          "does": "Time-series database for IoT and metrics"
+        },
+        {
+          "hint": "document → MongoDB",
+          "does": "MongoDB-compatible document database"
+        },
+        {
+          "hint": "keyspace is a Cassandra term",
+          "does": "Serverless, Apache Cassandra-compatible"
+        },
+        {
+          "hint": "memory + DB = Redis as the main database",
+          "does": "Durable Redis/Valkey used as a primary database, not just a cache"
+        }
+      ]
+    },
+    "migration": {
+      "title": "Data migration",
+      "items": [
+        {
+          "hint": "a snowball rolling data along",
+          "does": "Physical devices that ship TB–PB over weak networks; Snowcone is the small one"
+        },
+        {
+          "hint": "data + sync = keep copies in step",
+          "does": "Online file copy and sync to S3, EFS, FSx on a schedule"
+        },
+        {
+          "hint": "gateway between on-premises and cloud",
+          "does": "On-premises use of S3/EBS over NFS, SMB, iSCSI with a local cache"
+        },
+        {
+          "hint": "transfer files the classic way",
+          "does": "Managed SFTP/FTPS/FTP servers writing to S3 or EFS"
+        },
+        {
+          "hint": "Database Migration Service",
+          "does": "Migrates databases with continuous replication (CDC)"
+        },
+        {
+          "hint": "MiGratioN",
+          "does": "Rehosts servers onto EC2 (lift-and-shift)"
+        }
+      ]
+    }
+  }
+}

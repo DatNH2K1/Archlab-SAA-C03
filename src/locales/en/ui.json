@@ -1,0 +1,747 @@
+{
+  "Meta": {
+    "name": "ArchLab",
+    "title": "ArchLab: practise AWS architecture design for SAA-C03",
+    "description": "An AWS architecture lab: assemble designs by drag and drop, simulate load and incidents, tune for cost. Prepare for AWS Solutions Architect Associate (SAA-C03)."
+  },
+  "Menu": {
+    "open": "Open the menu",
+    "close": "Close the menu",
+    "learn": "Learn",
+    "sandbox": "Sandbox",
+    "lessons": "SAA-C03 lessons",
+    "practice": "Practice exam",
+    "flashcards": "Flashcards",
+    "progress": "Progress",
+    "how_to_play": "Guide",
+    "start_over": "Start over",
+    "start_over_confirm": "Delete all progress and saved boards?",
+    "credit": "Simulation-game idea inspired by gonnacrash.com. A personal study project, not affiliated with gonnacrash.com or AWS. Progress is kept in your browser.",
+    "switch_language": "Switch language",
+    "scenarios": "Design problems",
+    "compare": "Service comparisons",
+    "tips": "Quick picks"
+  },
+  "Game": {
+    "users": "Users",
+    "down": "DOWN",
+    "idle": "IDLE",
+    "link_not_allowed": "{from} cannot connect straight to {to}.",
+    "limit_reached": "A design needs at most {count} {name}.",
+    "limit_short": "Limit reached",
+    "limit_write_db": "A design has one database that takes writes (RDS, Aurora or DynamoDB). For more reads, add a Read Replica or ElastiCache; to survive losing a whole Region, turn on Global for Aurora or DynamoDB.",
+    "db_write_region": "WRITES IN {region}",
+    "badge_global": "Global",
+    "load_hint": "Current load / max load per second. A read counts 1; a database write counts 2–3; a background job on a server counts 3.",
+    "backlog": "{count} queued",
+    "connect_from": "Drag to connect",
+    "components": "Components",
+    "new": "NEW",
+    "clear_board": "Reset canvas",
+    "close": "Close",
+    "exam_tip": "SAA exam tip",
+    "read_lesson": "Read the lesson →",
+    "cost_per_month": "≈ ${cost}/month",
+    "delete": "Delete",
+    "live": "served {answered}% · {latency} ms",
+    "coach_passed": "Requirements met! Your architecture held.",
+    "coach_failed": "Requirements not met. Details below.",
+    "coach_drag": "Start by placing {name} on the canvas",
+    "coach_connect": "Link Users to your first component: pull a wire from the edge of the Users box",
+    "coach_ready": "Design done? Press Run to simulate the load.",
+    "hint": "Hint",
+    "show_fix": "Show the reference design",
+    "fix_loaded": "The reference design is on the canvas. Run it, then try to bring the cost down.",
+    "learn": "Learn",
+    "sandbox": "Sandbox",
+    "round": "STAGE",
+    "pick_round": "Choose a stage",
+    "pick_round_close": "Close the stage list",
+    "traffic": "TRAFFIC",
+    "budget": "BUDGET",
+    "twist": "INCIDENT",
+    "brief": "Briefing",
+    "run_title": "Run (Ctrl+Enter)",
+    "skip": "Fast-forward",
+    "run": "Run",
+    "paged": "Incident:",
+    "delete_connection": "Delete connection",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "fit": "Fit",
+    "per_month": "/mo",
+    "per_100": "/100 req/s",
+    "badge_api_cache": "API cache",
+    "menu_cut": "Cut",
+    "menu_copy": "Copy",
+    "menu_paste": "Paste",
+    "menu_duplicate": "Duplicate",
+    "menu_delete": "Delete",
+    "menu_select_all": "Select all",
+    "delete_selected": "Delete {count} selected boxes",
+    "paste_skipped": "Skipped {count} boxes over the board limit"
+  },
+  "Fields": {
+    "size": "Size",
+    "size_with_capacity": "Size · {capacity} units/s",
+    "size_small": "Small",
+    "size_medium": "Medium",
+    "size_large": "Large",
+    "size_xlarge": "XLarge",
+    "count": "Instances",
+    "min_count": "Min (desired)",
+    "max_count": "Max",
+    "auto_scaling": "Auto Scaling Group",
+    "auto_scaling_hint": "Target tracking ~60% CPU; new instances take ~2 ticks to boot.",
+    "az": "Availability Zone",
+    "az_spread": "AZ a+b",
+    "pricing": "Pricing",
+    "pricing_onDemand": "On-Demand",
+    "pricing_reserved": "Reserved",
+    "pricing_spot": "Spot",
+    "multi_az_rds": "Multi-AZ (standby)",
+    "multi_az_rds_hint": "Synchronous standby in another AZ with automatic failover. Costs ×2, serves no reads.",
+    "multi_az_cache": "Multi-AZ (replica)",
+    "multi_az_cache_hint": "A replica in another AZ takes over when the primary dies. Costs ×2.",
+    "provisioned_lambda": "Provisioned concurrency",
+    "provisioned_lambda_hint": "Keeps environments warm to avoid cold starts. +$15/month.",
+    "provisioned_dynamodb": "Provisioned capacity",
+    "provisioned_dynamodb_hint": "Pay a fixed price for RCU/WCU, cheaper for steady traffic. Off = on-demand, pay per request.",
+    "provisioned_dynamodb_short": "Provisioned",
+    "global_aurora": "Aurora Global Database",
+    "global_aurora_hint": "An AWS-managed copy in the other Region, about 1 s behind. If the primary Region is lost it fails over there in about a minute with nothing to do by hand. Reads use the nearest copy; writes stay in one Region. Costs ×2.",
+    "global_dynamodb": "Global Tables",
+    "global_dynamodb_hint": "The table has a copy in the other Region and both Regions read and write (active-active). Losing one Region leaves the other running with no failover. Costs ×2.",
+    "on_demand_short": "On-demand",
+    "cache_api": "Cache API responses",
+    "cache_api_hint": "CloudFront caches ~50% of dynamic reads at the edge.",
+    "encrypted": "Encryption at rest (KMS)",
+    "encrypted_hint": "Turn it on at creation. For an existing RDS: snapshot → encrypted copy → restore.",
+    "region": "Region",
+    "region_us-east-1": "us-east-1 (N. Virginia)",
+    "region_eu-west-1": "eu-west-1 (Ireland)",
+    "backup": "Backup",
+    "backup_hint": "AWS Backup, PITR or S3 versioning: a separate copy to restore after a deletion or ransomware. Global copies and read replicas are not backups, since they replicate the delete too. +20% price."
+  },
+  "Components": {
+    "users": {
+      "desc": "Your users. Every request starts here.",
+      "tip": "\"Users around the world\" usually points to CloudFront, Global Accelerator or Route 53 latency routing."
+    },
+    "route53": {
+      "desc": "AWS DNS. Routes by latency, runs health checks and fails over to a standby Region.",
+      "tip": "Failover routing + health checks for active-passive DR; latency routing for global users; Alias records for the zone apex."
+    },
+    "globalAccelerator": {
+      "desc": "Two static anycast IPs that bring traffic onto the AWS backbone near users. Cuts far-user latency by ~50%.",
+      "tip": "Pick Global Accelerator for static IPs, non-HTTP TCP/UDP, or fast cross-Region failover. Pick CloudFront for cacheable content."
+    },
+    "waf": {
+      "desc": "Web Application Firewall: blocks ~98% of bot and attack traffic before it reaches servers.",
+      "tip": "WAF attaches to CloudFront, ALB, API Gateway and AppSync. Rate-based rules stop floods; Shield Advanced adds layer 3/4 DDoS protection and the SRT team."
+    },
+    "cloudfront": {
+      "desc": "CDN with 400+ edge locations. Serves ~95% of static files from the edge, cutting origin load and latency.",
+      "tip": "S3 + CloudFront with OAC is the textbook answer for static websites. Use signed URLs or cookies for paid content."
+    },
+    "alb": {
+      "desc": "Application Load Balancer: spreads HTTP requests across servers in many AZs and skips unhealthy ones.",
+      "tip": "ALB: layer 7, path and host routing. NLB: layer 4, static IPs, ultra low latency. GWLB: third-party security appliances."
+    },
+    "apiGateway": {
+      "desc": "Managed front door for REST, HTTP and WebSocket APIs, usually in front of Lambda. Pay per request.",
+      "tip": "Throttling, usage plans with API keys, caching, 29-second integration timeout."
+    },
+    "ec2": {
+      "desc": "Virtual servers that run your code. Set size, copies, AZ, pricing and Auto Scaling.",
+      "tip": "Stateless instances in a multi-AZ ASG behind an ALB is the classic HA pattern. Spot for interruptible work, Reserved or Savings Plans for steady base load."
+    },
+    "lambda": {
+      "desc": "Runs code without servers, scales to about 1,000 concurrent requests, billed per request.",
+      "tip": "Up to 15 minutes and 10 GB of memory. Cold starts → provisioned concurrency. More expensive than EC2 for high, steady traffic."
+    },
+    "elasticache": {
+      "desc": "In-memory cache (Redis/Valkey/Memcached). Answers ~85% of reads in 1–2 ms; the database only sees misses.",
+      "tip": "Store sessions to keep servers stateless. Redis has replicas, Multi-AZ and persistence; Memcached is simple, multi-threaded and has no replicas."
+    },
+    "rds": {
+      "desc": "Managed relational database (MySQL, PostgreSQL…). A write costs 3× a read.",
+      "tip": "Multi-AZ = high availability (the standby serves no reads). Read replicas = read scaling, can be cross-Region. RDS Proxy for many Lambda connections."
+    },
+    "aurora": {
+      "desc": "AWS MySQL/PostgreSQL-compatible database: 6 copies across 3 AZs, faster than RDS, survives an AZ loss on its own.",
+      "tip": "Aurora Global Database for cross-Region DR (RPO about 1 second), up to 15 Aurora Replicas, Serverless v2 for spiky load."
+    },
+    "readReplica": {
+      "desc": "Read-only, asynchronous copy of RDS. Takes reads, never writes.",
+      "tip": "Read replicas scale reads and reporting and can be promoted during DR. Do not confuse them with the Multi-AZ standby."
+    },
+    "dynamodb": {
+      "desc": "Serverless key-value NoSQL with single-digit ms latency, replicated across 3 AZs.",
+      "tip": "On-demand for unpredictable traffic, provisioned with auto scaling for steady traffic. DAX for microsecond caching, Global Tables for multi-Region."
+    },
+    "s3": {
+      "desc": "Virtually unlimited object storage with 11 nines of durability. Holds images, video and static files.",
+      "tip": "Storage classes and lifecycle rules to save money; versioning and replication for DR; presigned URLs for temporary uploads and downloads."
+    },
+    "sqs": {
+      "desc": "Managed queue. Accepts work instantly so users never wait, and lets workers process it at their own pace.",
+      "tip": "Decouple and smooth spikes. Standard: at-least-once; FIFO: ordered, exactly-once. DLQ for failing messages. Scale an ASG on queue depth."
+    },
+    "sns": {
+      "desc": "Pub/sub: one message is pushed to many subscribers at once (fan-out).",
+      "tip": "SNS → many SQS queues is the classic fan-out pattern. Use message filtering so each queue gets only the events it needs."
+    },
+    "nlb": {
+      "desc": "Network Load Balancer: layer 4 (TCP/UDP/TLS) balancing with a static IP per AZ, ultra low latency and millions of connections per second.",
+      "tip": "Pick NLB for TCP/UDP, static or Elastic IPs, ultra low latency, PrivateLink, or an API Gateway private integration (VPC Link). NLB takes no WAF; for path routing use an ALB (an NLB in front of an ALB gives it static IPs)."
+    },
+    "gwlb": {
+      "desc": "Gateway Load Balancer: sends all traffic through a fleet of third-party security appliances (firewall, IDS/IPS) before it reaches the app.",
+      "tip": "Keywords: \"third-party virtual appliances\", \"deep packet inspection\", \"IDS/IPS\", GENEVE port 6081. WAF only filters layer 7 HTTP; GWLB does not stop application-layer bots."
+    },
+    "fargate": {
+      "desc": "Runs containers (ECS/EKS) with no servers to manage: you only set CPU and memory per task. Spreads tasks across AZs by itself.",
+      "tip": "\"Least operational overhead\" + containers → Fargate. Jobs longer than 15 minutes cannot run on Lambda; use Fargate or AWS Batch. Fargate Spot is ~70% cheaper for interruptible work."
+    },
+    "kinesis": {
+      "desc": "Kinesis Data Streams: a real-time stream that keeps records in order per shard for 1 to 365 days, so several consumers can read and replay them.",
+      "tip": "Real-time, ordered, many apps reading one stream, replay → Kinesis. Just loading into S3/Redshift with no code → Data Firehose. One message for one worker → SQS."
+    },
+    "cognito": {
+      "desc": "User pools for sign-up, sign-in, MFA and Google/Facebook/SAML sign-in. API Gateway or an ALB checks the JWT before letting a request through.",
+      "tip": "User pool = authenticate app users (JWT). Identity pool = trade a token for temporary AWS credentials to call S3/DynamoDB directly. Employees use IAM Identity Center."
+    },
+    "secretsManager": {
+      "desc": "Stores database passwords and API keys, encrypted with KMS, and rotates them on a schedule with Lambda.",
+      "tip": "\"Rotate RDS credentials automatically\" → Secrets Manager. Parameter Store is cheaper but has no built-in rotation. DynamoDB uses IAM roles, so it needs no secret."
+    },
+    "vpcEndpoint": {
+      "desc": "Gateway endpoint for S3 and DynamoDB: servers in private subnets reach them without the internet or a NAT gateway. Free.",
+      "tip": "Gateway endpoints (S3, DynamoDB): free, added to route tables. Interface endpoints (PrivateLink) for other services: billed per hour. Swapping a NAT gateway for a gateway endpoint is a classic way to cut data processing charges."
+    },
+    "rdsProxy": {
+      "desc": "Pools and reuses connections to RDS/Aurora so thousands of Lambdas share a few. Up to 66% faster failover; reads passwords from Secrets Manager.",
+      "tip": "\"Lambda exhausts database connections\", \"too many connections\" → RDS Proxy. The proxy requires Secrets Manager and can enforce IAM authentication."
+    }
+  },
+  "Twists": {
+    "azOutage": {
+      "name": "AZ outage",
+      "heads_up": "Mid-round, AZ \"a\" may lose power. Anything that lives only there goes down with it.",
+      "page": "5xx errors spike and the us-east-1a dashboard turns red."
+    },
+    "regionOutage": {
+      "name": "Region outage",
+      "heads_up": "Word is a long, major outage is coming to the Region that runs most of your system.",
+      "page": "Every endpoint in {region} stopped answering."
+    },
+    "spotInterruption": {
+      "name": "Spot interruption",
+      "heads_up": "AWS can take Spot capacity back with only a 2-minute notice.",
+      "page": "Spot instances got their interruption notice and shut down."
+    },
+    "flashSale": {
+      "name": "Flash sale",
+      "heads_up": "Marketing scheduled a flash sale: traffic triples for a short while.",
+      "page": "Traffic is surging and checkout is getting slow."
+    },
+    "ddos": {
+      "name": "Bot attack",
+      "heads_up": "A botnet is eyeing your API.",
+      "page": "Strange requests jump 6×, server CPU is pegged."
+    },
+    "cacheCrash": {
+      "name": "Cache crash",
+      "heads_up": "The cache node may die suddenly at peak time.",
+      "page": "The cache stopped answering; every read hits the database."
+    },
+    "viral": {
+      "name": "Going viral",
+      "heads_up": "Your post is spreading: traffic keeps climbing up to 4×.",
+      "page": "Traffic grows every minute."
+    },
+    "dataLoss": {
+      "name": "Ransomware",
+      "heads_up": "An access key leaked. An attacker may delete or encrypt your data.",
+      "page": "Data was wiped. Any database or bucket without backups must be rebuilt from scratch."
+    },
+    "dailyCycle": {
+      "name": "Day and night",
+      "heads_up": "Traffic drops to 30% at night and peaks during business hours.",
+      "page": "Morning: traffic climbs to its daily peak."
+    }
+  },
+  "Requirements": {
+    "encryptData": {
+      "title": "Encrypt data",
+      "desc": "Every data store (DB, cache, S3, SQS) must have encryption at rest (KMS)."
+    },
+    "privateData": {
+      "title": "Private databases",
+      "desc": "Only servers (EC2/Lambda) may connect to databases and caches."
+    },
+    "noPublicServers": {
+      "title": "No public servers",
+      "desc": "EC2 and Fargate must sit behind an ALB, NLB, CloudFront or API Gateway."
+    },
+    "privateBucket": {
+      "title": "Private bucket",
+      "desc": "S3 must not be public: users reach files only through CloudFront (Origin Access Control) or a server."
+    },
+    "webFirewall": {
+      "title": "Web firewall",
+      "desc": "Every request must pass through WAF before it reaches a server (EC2/Lambda)."
+    },
+    "fanOut": {
+      "title": "Fan-out",
+      "desc": "Every event must reach at least 2 systems through SNS → SQS → worker."
+    },
+    "drainQueue": {
+      "title": "Drain the queue",
+      "desc": "At the end of the round, no more than 5% of the work is still queued."
+    },
+    "dataResidency": {
+      "title": "Keep data in the EU",
+      "desc": "Under GDPR, every database, bucket, cache and queue stays in eu-west-1 with no global copy in another Region."
+    },
+    "staticIp": {
+      "title": "Static IPs",
+      "desc": "Partners allow-list IP addresses: users must enter through Global Accelerator or an NLB."
+    },
+    "inspectTraffic": {
+      "title": "Packet inspection",
+      "desc": "All traffic to servers goes through third-party firewall/IDS appliances behind a GWLB."
+    },
+    "userAuth": {
+      "title": "User sign-in",
+      "desc": "Every API Gateway and ALB checks users with Cognito."
+    },
+    "rotateSecrets": {
+      "title": "Rotate credentials",
+      "desc": "Whatever connects to RDS/Aurora reads its password from Secrets Manager, never from code."
+    },
+    "privateEgress": {
+      "title": "No internet path",
+      "desc": "EC2 and Fargate reach S3 and DynamoDB only through a VPC endpoint, never over the internet."
+    },
+    "replayStream": {
+      "title": "Replayable stream",
+      "desc": "At least 2 apps read the same Kinesis stream in order and can replay it."
+    },
+    "noServers": {
+      "title": "No servers to manage",
+      "desc": "There is no ops team: no EC2, only serverless services such as Lambda and Fargate."
+    }
+  },
+  "Issues": {
+    "users_unconnected": "Users are not linked to anything: pull a wire from the Users box to a component.",
+    "loop": "There is a loop at {name}: requests go round in circles.",
+    "nowhere_read": "{name} receives read requests but has no data source: link it to a database or cache.",
+    "nowhere_write": "{name} receives write requests but nowhere to store them: link it to a database.",
+    "nowhere_static": "{name} receives file downloads but has no file store: link it to S3 or a server.",
+    "nowhere_job": "{name} receives background jobs but nothing can run them.",
+    "alb_target": "{name} only sends requests to servers (EC2/Lambda), not straight to databases.",
+    "no_balancer": "{name} has several instances but no load balancer in front, so every request lands on one of them: put an ALB or NLB before the group.",
+    "replica_write": "{name}: a read replica is read-only; writes must go to the primary database.",
+    "data_split": "Writes are split across databases that do not sync (like {name}): keep a single database for writes.",
+    "db_region_down": "{name} lives in one Region, so it went down with it. A cross-Region RDS replica must be promoted by hand; use Aurora Global Database or DynamoDB Global Tables instead (turn on Global).",
+    "queue_no_consumer": "Nobody consumes {name}: connect the queue to EC2 or Lambda.",
+    "down": "{name} failed during the incident and nothing replaced it.",
+    "overloaded": "{name} is past its capacity and rejects requests: scale it up, scale it out or offload it.",
+    "unencrypted": "{name} is not encrypted (KMS).",
+    "public_data": "{name} is exposed: only servers may talk to databases.",
+    "public_server": "{name} takes traffic straight from the internet: put an ALB, NLB, CloudFront or API Gateway in front.",
+    "public_bucket": "{name} is open to the internet: serve it through CloudFront with Origin Access Control.",
+    "no_firewall": "Requests reach {name} without passing through WAF: put WAF in front of every entry point.",
+    "no_fan_out": "You need SNS sending to at least 2 SQS queues, each with a worker.",
+    "backlog": "Queue {name} still has a backlog: add workers or bigger ones.",
+    "slow": "Average response time is over target; {name} adds the most delay.",
+    "cold_start": "{name} hits cold starts when traffic jumps: turn on provisioned concurrency.",
+    "over_budget": "Over budget: {name} costs the most. Find a cheaper option.",
+    "nowhere_tcp": "{name} gets TCP/UDP connections but nothing can take them: only NLB, Global Accelerator, GWLB, EC2 and Fargate take TCP/UDP (ALB, API Gateway, CloudFront and WAF are HTTP only).",
+    "nowhere_batch": "{name} gets long-running jobs but nothing can run them: use SQS with EC2 or Fargate.",
+    "lambda_timeout": "{name} cannot run jobs longer than 15 minutes (the Lambda limit): use Fargate or EC2.",
+    "connection_storm": "Every Lambda opens its own connection to {name} and exhausts it: put RDS Proxy in between.",
+    "data_lost": "{name} lost its data and had no backup: turn on Backup (AWS Backup, PITR, S3 versioning).",
+    "data_outside_region": "{name} keeps data outside eu-west-1 or has a global copy in another Region.",
+    "no_static_ip": "Users enter through {name}, which has no static IP: use Global Accelerator or an NLB as the entry point.",
+    "no_inspection": "Traffic reaches {name} without passing through the GWLB and its appliances.",
+    "no_auth": "{name} lets every request through without checking sign-in: link it to Cognito.",
+    "no_secret": "{name} connects to the database with a hard-coded password: link it to Secrets Manager.",
+    "direct_egress": "{name} reaches S3/DynamoDB over the internet: put a VPC Endpoint in between.",
+    "no_replay": "You need a Kinesis stream with at least 2 consumers.",
+    "server_managed": "{name} is a server you must patch and manage: replace it with Lambda or Fargate."
+  },
+  "Result": {
+    "passed": "Requirements met!",
+    "failed": "Requirements not met",
+    "stars": "{count} stars",
+    "answered": "Requests served",
+    "latency": "Avg response",
+    "cost": "Cost a month",
+    "integrity": "Data stays consistent",
+    "cheaper": "Met! Cut the cost further for three stars.",
+    "chart_answered": "% served",
+    "chart_latency": "latency (ms)",
+    "chart_twist": "incident",
+    "all_issues": "Issues found",
+    "cost_breakdown": "Cost by part",
+    "next": "Next stage",
+    "edit": "Change design",
+    "see_what_happened": "Run details",
+    "hide_details": "Hide details"
+  },
+  "Intro": {
+    "round": "Stage {number}",
+    "traffic": "Traffic",
+    "latency": "Latency",
+    "budget": "Budget",
+    "audience": "Users by closest Region: {split}. Serving users from another Region adds ~150 ms unless the edge answers.",
+    "heads_up": "Expected incident:",
+    "rules": "Rules",
+    "concept": "Key idea:",
+    "start": "Open the canvas"
+  },
+  "Chapters": {
+    "basics": "One app",
+    "resilience": "Stay up",
+    "performance": "Go faster",
+    "decoupling": "Decouple",
+    "security": "Lock it down",
+    "cost": "Spend less",
+    "final": "Final boss",
+    "advanced": "Advanced services"
+  },
+  "Sandbox": {
+    "settings": "Traffic settings",
+    "traffic": "Traffic",
+    "mix_read": "Reads",
+    "mix_write": "Writes",
+    "mix_static": "Static files",
+    "mix_job": "Background jobs",
+    "users_near": "Users near {region}",
+    "twist": "Twist",
+    "no_twist": "None",
+    "rules": "Rules",
+    "mix_tcp": "TCP/UDP",
+    "mix_batch": "Long-running jobs"
+  },
+  "Domains": {
+    "secure": "Design secure architectures",
+    "resilient": "Design resilient architectures",
+    "performance": "Design high-performing architectures",
+    "cost": "Design cost-optimized architectures"
+  },
+  "LessonsPage": {
+    "title": "SAA-C03 lessons",
+    "intro": "Organised by the four domains of the AWS Certified Solutions Architect – Associate exam. Each lesson has exam keywords, common traps and rounds to practise on the board.",
+    "weight": "{weight}% of the exam",
+    "minutes": "{minutes} min read",
+    "read": "Read",
+    "mark_read": "Mark as read",
+    "all_lessons": "All lessons",
+    "practice_on_board": "Practise this on the board:",
+    "in_this_lesson": "In this lesson",
+    "keywords": "Exam keywords",
+    "keywords_intro": "See this phrase in a question → think of the answer just below it.",
+    "traps": "Common traps",
+    "practice_questions": "Try the {count} questions for this lesson"
+  },
+  "PracticePage": {
+    "title": "Practice exam",
+    "intro": "Scenario questions in English, like the real exam. Practise with explanations, or take a 65-question, 130-minute mock exam.",
+    "answered": "Answered",
+    "accuracy": "Accuracy",
+    "pass_mark": "Pass mark",
+    "filtered_by_lesson": "Filtered by lesson: {lesson}.",
+    "clear_filter": "Clear filter",
+    "all_domains": "All domains",
+    "only_missed": "Only questions I missed",
+    "practice_mode": "Practice",
+    "practice_mode_desc": "{count} questions with instant answers and explanations.",
+    "exam_mode": "Mock exam",
+    "exam_mode_desc": "{count} questions weighted by domain, {minutes} minutes, scored at the end.",
+    "result_title": "Mock exam result",
+    "scaled_note": "Approximate 100–1000 scaled score; the real exam needs 720.",
+    "review": "Review mistakes",
+    "back": "Back",
+    "question_of": "Question {index} of {total}",
+    "submit_exam": "Submit exam",
+    "quit": "Quit",
+    "correct": "Correct!",
+    "incorrect": "Not quite",
+    "previous": "Previous",
+    "check": "Check",
+    "done": "Done",
+    "next": "Next"
+  },
+  "FlashcardsPage": {
+    "title": "Flashcards",
+    "intro": "Quick review of concepts and numbers that show up in the exam. Cards you know come back less often (Leitner boxes).",
+    "all": "All",
+    "mastered": "Mastered {count} of {total} cards",
+    "back": "Back",
+    "front": "Front",
+    "box": "box {box}",
+    "tap_to_flip": "Tap to flip",
+    "again": "Again",
+    "got_it": "Got it",
+    "deck_done": "No more cards to review this round 🎉",
+    "again_round": "Start a new round"
+  },
+  "ProgressPage": {
+    "title": "Progress",
+    "stars": "Stars",
+    "lessons": "Lessons read",
+    "quiz": "Questions done",
+    "chapter": "Chapter {number}",
+    "play": "Play",
+    "rounds_passed": "Rounds passed",
+    "cards_line": "Mastered {count} of {total} flashcards.",
+    "learn_title": "Learn",
+    "tracks_title": "Design problems"
+  },
+  "HowToPlayPage": {
+    "title": "Guide",
+    "tagline": "Design. Load-test. Optimise.",
+    "intro": "Each stage is a business requirement: traffic, budget, latency and sometimes an incident. Assemble an AWS architecture, run the simulation and tune it until it meets the bar.",
+    "play": "Play",
+    "draw": {
+      "title": "Assemble the architecture",
+      "items": "Place AWS services from the Components panel onto the canvas (a single click drops one in the middle).\nLink two boxes by pulling a wire from a handle on one box to the other.\nSelect a box to set its size, instance count, AZ, pricing, Multi-AZ, encryption and Region.\nDrag the background to pan; hold Ctrl and scroll to zoom."
+    },
+    "run": {
+      "title": "Run the simulation",
+      "items": "A stage is met when at least 99% of requests are served, average latency is within target, monthly cost fits the budget and every rule is satisfied.\nThe colour bar under each box is its load: green is fine, orange is near the limit, red is over capacity.\nThe briefing names the expected incident; when it happens you only see symptoms and have to work out the cause.\nThe cheapest design that still meets the bar earns three stars."
+    },
+    "aws": {
+      "title": "More AWS aspects",
+      "items": "Multi-AZ and multi-Region: place instances in AZ a/b, RDS Multi-AZ, Route 53 failover to another Region.\nTarget-tracking Auto Scaling; new instances take ~2 ticks to boot.\nPricing: On-Demand, Reserved (−40%), Spot (−70% but can be interrupted).\nPay-per-request serverless: Lambda, API Gateway, DynamoDB on-demand. Cheap at low traffic, pricey at high traffic.\nSecurity: WAF, KMS encryption, databases reachable only from servers, servers behind an ALB, CloudFront or API Gateway.\nUsers served from a Region far from them pay ~150 ms extra unless served at the edge."
+    },
+    "fail": {
+      "title": "Read the results and improve",
+      "items": "The component at fault is circled in red with an explanation.\n\"Run details\" shows a timeline chart and the cost of each component.\nNeed help? Hints come in two steps: a pointer, then the reference design (the stage then caps at two stars)."
+    },
+    "study": {
+      "title": "Study for SAA-C03",
+      "items": "Every round links to lessons that explain the services and how the exam asks about them.\nPractice: English scenario questions with explanations, plus a 65-question, 130-minute mock exam.\nFlashcards for quick review of numbers and concepts."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "run": "Ctrl+Enter (⌘ Enter): run, or fast-forward a running simulation.",
+      "undo": "Ctrl+Z (⌘ Z): undo.",
+      "redo": "Ctrl+Shift+Z or Ctrl+Y: redo.",
+      "delete": "Delete / Backspace: remove the selected box or wire.",
+      "copy": "Ctrl+C / Ctrl+X / Ctrl+V: copy, cut and paste the selected boxes.",
+      "duplicate": "Ctrl+D: duplicate the selected boxes.",
+      "select_all": "Ctrl+A: select all; Esc: clear the selection.",
+      "select_area": "Right-drag to select an area; Shift+click to add or remove a box; right-click opens the menu.",
+      "nudge": "Arrow keys: nudge the selected boxes (hold Shift to move further)."
+    }
+  },
+  "ScenariosPage": {
+    "title": "Design problems",
+    "all_scenarios": "All design problems",
+    "intro": "Each problem is one real product over several rounds: more traffic, new incidents, new requirements. Every component is available; you pick the architecture.",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "count": "{count, plural, one {# problem} other {# problems}}",
+    "rounds": "{count} stages",
+    "done": "{done}/{total} passed",
+    "play": "Play"
+  },
+  "ComparePage": {
+    "title": "Commonly confused services",
+    "intro": "Services the exam likes to put side by side to trip you up. Each entry has a comparison table, when to pick which, and the phrases in a question that give it away.",
+    "pick_when": "Pick when",
+    "jump_to": "Jump to"
+  },
+  "TipsPage": {
+    "title": "SAA-C03 quick picks",
+    "intro": "Instead of memorising services one by one, each group is a decision the exam keeps asking: spot the key constraint and the service follows.",
+    "jump_to": "Jump to group",
+    "general": "General",
+    "mnemonics_title": "Name mnemonics",
+    "mnemonics_intro": "A service name usually says what it does. Remember the name and you remember the job.",
+    "traps_title": "Common traps",
+    "traps_intro": "Misconceptions the exam plants in wrong answers. Each line is what many people believe and the fact that defuses it."
+  },
+  "Glossary": {
+    "ACM": {
+      "name": "AWS Certificate Manager",
+      "desc": "Provisions, manages and automatically renews public/private SSL/TLS certificates."
+    },
+    "ALB": {
+      "name": "Application Load Balancer",
+      "desc": "Layer 7 load balancer routing HTTP/HTTPS traffic by path or host."
+    },
+    "AMI": {
+      "name": "Amazon Machine Image",
+      "desc": "Template that contains the software configuration (OS, apps) to launch EC2."
+    },
+    "ASG": {
+      "name": "Auto Scaling Group",
+      "desc": "Group of EC2 instances that scales out or in based on traffic demand."
+    },
+    "AZ": {
+      "name": "Availability Zone",
+      "desc": "One or more discrete data centers with redundant power, networking and cooling."
+    },
+    "CLB": {
+      "name": "Classic Load Balancer",
+      "desc": "Legacy AWS load balancer across multiple EC2 instances."
+    },
+    "DAX": {
+      "name": "DynamoDB Accelerator",
+      "desc": "In-memory cache for DynamoDB reducing response times from milliseconds to microseconds."
+    },
+    "DLQ": {
+      "name": "Dead-Letter Queue",
+      "desc": "Queue that receives messages when handling fails repeatedly."
+    },
+    "DR": {
+      "name": "Disaster Recovery",
+      "desc": "Strategies and processes to recover IT infrastructure and operations after a catastrophe."
+    },
+    "DX": {
+      "name": "Direct Connect",
+      "desc": "Dedicated physical network connection from your premises to AWS."
+    },
+    "EBS": {
+      "name": "Elastic Block Store",
+      "desc": "High-performance block storage volumes for use with EC2 instances."
+    },
+    "EC2": {
+      "name": "Elastic Compute Cloud",
+      "desc": "Resizable virtual compute instances in the cloud."
+    },
+    "ECS": {
+      "name": "Elastic Container Service",
+      "desc": "Fully managed container orchestration service for Docker containers."
+    },
+    "EFS": {
+      "name": "Elastic File System",
+      "desc": "Serverless, fully managed elastic NFS file system for Linux workloads."
+    },
+    "EIP": {
+      "name": "Elastic IP Address",
+      "desc": "Static public IPv4 address designed for dynamic cloud computing."
+    },
+    "EKS": {
+      "name": "Elastic Kubernetes Service",
+      "desc": "Managed Kubernetes service to run K8s on AWS without operating control planes."
+    },
+    "ELB": {
+      "name": "Elastic Load Balancing",
+      "desc": "AWS family of managed load balancers (ALB, NLB, GWLB)."
+    },
+    "ENI": {
+      "name": "Elastic Network Interface",
+      "desc": "Virtual network interface attached to instances in a VPC."
+    },
+    "FIFO": {
+      "name": "First-In-First-Out",
+      "desc": "Message delivery that preserves exact send order and guarantees exactly-once processing."
+    },
+    "FSX": {
+      "name": "Amazon FSx",
+      "desc": "Fully managed shared storage with feature-rich native support for popular file systems."
+    },
+    "GWLB": {
+      "name": "Gateway Load Balancer",
+      "desc": "Deploys and scales virtual appliances like third-party firewalls."
+    },
+    "HA": {
+      "name": "High Availability",
+      "desc": "Architecture designed to remain operational and accessible with minimal downtime."
+    },
+    "IAM": {
+      "name": "Identity and Access Management",
+      "desc": "Controls identity, users, roles and permissions for AWS resources."
+    },
+    "IGW": {
+      "name": "Internet Gateway",
+      "desc": "Horizontally scaled, redundant VPC component allowing communication with the Internet."
+    },
+    "IOPS": {
+      "name": "Input/Output Operations Per Second",
+      "desc": "Standard unit of measurement for the maximum number of reads and writes per second."
+    },
+    "KMS": {
+      "name": "Key Management Service",
+      "desc": "Managed service for creating and controlling cryptographic keys."
+    },
+    "MFA": {
+      "name": "Multi-Factor Authentication",
+      "desc": "Security process requiring two or more authentication factors to log in."
+    },
+    "NACL": {
+      "name": "Network Access Control List",
+      "desc": "Stateless subnet-level firewall controlling inbound and outbound traffic."
+    },
+    "NAT": {
+      "name": "Network Address Translation",
+      "desc": "Enables instances in private subnets to connect to the Internet while blocking inbound traffic."
+    },
+    "NLB": {
+      "name": "Network Load Balancer",
+      "desc": "Ultra-low latency Layer 4 load balancer handling millions of TCP/UDP requests."
+    },
+    "RDS": {
+      "name": "Relational Database Service",
+      "desc": "Managed relational database service for MySQL, PostgreSQL, MariaDB, Oracle, SQL Server."
+    },
+    "RI": {
+      "name": "Reserved Instances",
+      "desc": "Significant billing discount (up to 72%) in exchange for a 1- or 3-year term commitment."
+    },
+    "RPO": {
+      "name": "Recovery Point Objective",
+      "desc": "Maximum acceptable amount of data loss measured in time."
+    },
+    "RTO": {
+      "name": "Recovery Time Objective",
+      "desc": "Target duration of time within which a business process must be restored after a disaster."
+    },
+    "S3": {
+      "name": "Simple Storage Service",
+      "desc": "Scalable object storage service offering 99.999999999% (11 9s) of data durability."
+    },
+    "SCP": {
+      "name": "Service Control Policy",
+      "desc": "Policy guardrail in AWS Organizations that sets the maximum permissions for member accounts."
+    },
+    "SG": {
+      "name": "Security Group",
+      "desc": "Stateful virtual firewall controlling traffic for EC2 instances and network interfaces."
+    },
+    "SNS": {
+      "name": "Simple Notification Service",
+      "desc": "Fully managed pub/sub messaging and mobile notification service."
+    },
+    "SPOF": {
+      "name": "Single Point of Failure",
+      "desc": "Component that will cause the entire system to fail if it stops functioning."
+    },
+    "SQS": {
+      "name": "Simple Queue Service",
+      "desc": "Fully managed message queuing service for decoupling and scaling microservices."
+    },
+    "TGW": {
+      "name": "Transit Gateway",
+      "desc": "Central hub that connects multiple VPCs and on-premises networks."
+    },
+    "VPC": {
+      "name": "Virtual Private Cloud",
+      "desc": "Isolated virtual network dedicated to your AWS account."
+    },
+    "WAF": {
+      "name": "Web Application Firewall",
+      "desc": "Web application firewall protecting against common exploits like SQLi, XSS and floods."
+    }
+  }
+}
